@@ -8,134 +8,183 @@ use Carbon\Carbon;
 setlocale(LC_TIME, 'fr_FR.UTF-8');
 $today = Carbon::now();
 
-$rdvPris = \App\Models\Rendezvous::where('date', '>=', $today->format('Y-m-d'))
-            ->get()
-            ->groupBy('date');
+$rdvPris = \App\Models\Rendezvous::get()->groupBy('date');
+
 @endphp
 
-<div class="min-h-screen bg-gray-50 flex flex-col items-center justify-center p-6">
-    <div class="bg-white p-8 rounded-2xl shadow-xl w-full max-w-lg">
-        <h2 class="text-2xl font-bold mb-6 text-center text-gray-800">Prendre un rendez-vous</h2>
+<div class="min-h-screen flex items-center justify-center bg-[#121214] pt-32 pb-16 px-4 relative overflow-hidden">
 
+    <!-- Dégradé sombre -->
+    <div class="absolute inset-0 bg-gradient-to-br from-[#1f1f22] via-[#171719] to-black opacity-70"></div>
+
+    <!-- Halo gauche -->
+    <div class="absolute -left-32 top-1/3 w-96 h-96 bg-[#ff7a1a]/20 blur-[140px] rounded-full"></div>
+
+    <!-- Halo droit -->
+    <div class="absolute -right-24 bottom-20 w-80 h-80 bg-indigo-500/20 blur-[120px] rounded-full"></div>
+
+    <!-- Conteneur principal -->
+    <div class="relative bg-[#1e1e21]/80 backdrop-blur-xl border border-white/5 rounded-3xl 
+                shadow-[0_20px_60px_-15px_rgba(0,0,0,0.7)]
+                max-w-lg w-full p-10">
+
+        <h2 class="text-center text-4xl font-light text-white tracking-wide mb-10">
+            <span class="text-[#ff7a1a]">Prendre</span> un rendez-vous
+        </h2>
+
+        {{-- Messages --}}
         @if(session('success'))
-            <div class="bg-green-100 text-green-700 p-4 rounded mb-4">
+            <div class="mb-4 px-4 py-3 rounded-xl bg-green-600/20 border border-green-600/40 text-green-300 text-center">
                 {{ session('success') }}
             </div>
         @endif
 
         @if(session('error'))
-            <div class="bg-red-100 text-red-700 p-4 rounded mb-4">
+            <div class="mb-4 px-4 py-3 rounded-xl bg-red-600/20 border border-red-600/40 text-red-300 text-center">
                 {{ session('error') }}
             </div>
         @endif
 
-        <form method="POST" action="{{ route('rdv.store') }}">
+        <!-- FORMULAIRE -->
+        <form method="POST" action="{{ route('rdv.store') }}" id="rdvForm" class="space-y-6">
             @csrf
 
-            <!-- 📅 Date -->
-            <div class="mb-4">
-                <label for="date" class="block text-gray-700 font-medium mb-2">Date :</label>
+            <!-- Date -->
+            <div>
+                <label for="date" class="text-gray-300 text-sm">Date</label>
                 <input type="date" id="date" name="date"
-                       value="{{ old('date') }}"
-                       min="{{ $today->format('Y-m-d') }}"
-                       class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500">
+                    value="{{ old('date') }}"
+                    min="{{ $today->format('Y-m-d') }}"
+                    class="mt-1 w-full bg-[#2a2a2e] text-white border border-white/10 rounded-xl px-4 py-3 
+                           focus:ring-2 focus:ring-[#ff7a1a] outline-none transition">
                 @error('date')
-                    <p class="text-red-600 text-sm mt-1">{{ $message }}</p>
+                    <p class="text-red-400 text-sm mt-1">{{ $message }}</p>
                 @enderror
             </div>
 
-            <!-- ⏰ Heure -->
-            <div class="mb-4">
-                <label for="heure" class="block text-gray-700 font-medium mb-2">Heure :</label>
+            <!-- Heure -->
+            <div>
+                <label for="heure" class="text-gray-300 text-sm">Heure</label>
                 <select id="heure" name="heure"
-                        class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500">
-                    <option value="">-- Choisissez une heure --</option>
-                    @for($h = 9; $h <= 17; $h++)
-                        @php
-                            $heureVal = sprintf("%02d:00", $h);
-                            $disabled = '';
-                            if(old('date') && isset($rdvPris[old('date')])) {
-                                foreach($rdvPris[old('date')] as $rdv) {
-                                    if($rdv->heure === $heureVal) {
-                                        $disabled = 'disabled';
-                                        break;
-                                    }
-                                }
-                            }
+    class="mt-1 w-full bg-[#2a2a2e] text-white border border-white/10 rounded-xl px-4 py-3 
+           focus:ring-2 focus:ring-[#ff7a1a] outline-none transition">
 
-                            // Rendre les créneaux passés et l'heure actuelle indisponible
-                            if (old('date') && old('date') === $today->format('Y-m-d')) {
-                                $currentHour = $today->format('H');
-                                if ($h < $currentHour || ($h == $currentHour && Carbon::now()->minute > 0)) {
-                                    $disabled = 'disabled';
-                                }
-                            }
-                        @endphp
-                        <option value="{{ $heureVal }}" {{ old('heure') == $heureVal ? 'selected' : '' }} {{ $disabled }} >
-                            {{ $heureVal }} {{ $disabled ? '(Indisponible)' : '' }}
-                        </option>
-                    @endfor
-                </select>
+    <option value="">-- Choisissez une heure --</option>
+
+    @for($h = 9; $h <= 17; $h++)
+        @php $heureVal = sprintf("%02d:00", $h); @endphp
+
+        <option value="{{ $heureVal }}" {{ old('heure') == $heureVal ? 'selected' : '' }}>
+            {{ $heureVal }}
+        </option>
+    @endfor
+
+</select>
+
                 @error('heure')
-                    <p class="text-red-600 text-sm mt-1">{{ $message }}</p>
+                    <p class="text-red-400 text-sm mt-1">{{ $message }}</p>
                 @enderror
             </div>
 
-            <!-- 📝 Motif -->
-            <div class="mb-4">
-                <label for="motif" class="block text-gray-700 font-medium mb-2">Motif :</label>
+            <!-- Motif -->
+            <div>
+                <label for="motif" class="text-gray-300 text-sm">Motif</label>
                 <textarea id="motif" name="motif" rows="4"
-                          class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500">{{ old('motif') }}</textarea>
+                    class="mt-1 w-full bg-[#2a2a2e] text-white border border-white/10 rounded-xl px-4 py-3 
+                           focus:ring-2 focus:ring-[#ff7a1a] outline-none transition">{{ old('motif') }}</textarea>
                 @error('motif')
-                    <p class="text-red-600 text-sm mt-1">{{ $message }}</p>
+                    <p class="text-red-400 text-sm mt-1">{{ $message }}</p>
                 @enderror
             </div>
 
-            <button type="submit"
-                    class="w-full bg-blue-600 text-white py-3 rounded-lg hover:bg-blue-700 transition">
-                Enregistrer le rendez-vous
+            <!-- Bouton -->
+            <button type="submit" id="submitBtn"
+                class="w-full bg-[#ff7a1a] hover:bg-[#e56a0f] text-white font-semibold py-3 rounded-xl 
+                       shadow-lg shadow-black/30 transition flex justify-center items-center gap-2">
+
+                <span id="btnText">Enregistrer le rendez-vous</span>
+
+                <svg id="spinner" class="animate-spin hidden h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"></path>
+                </svg>
             </button>
         </form>
+
     </div>
 </div>
 
 <script>
 document.addEventListener('DOMContentLoaded', function() {
+
     const dateInput = document.getElementById('date');
     const selectHeure = document.getElementById('heure');
+    const form = document.getElementById('rdvForm');
+    const submitBtn = document.getElementById('submitBtn');
+    const spinner = document.getElementById('spinner');
+    const btnText = document.getElementById('btnText');
 
-    // Limite aux jours ouvrés
-    dateInput.addEventListener('input', function() {
-        const day = new Date(this.value).getDay();
-        if (day === 0 || day === 6) {
-            alert('Veuillez choisir un jour ouvré (lundi à vendredi)');
-            this.value = '';
-            return;
-        }
+    function loadDisponibilites() {
+        const date = dateInput.value;
+        if (!date) return;
 
-        // Actualiser les heures disponibles
-        const heures = @json($rdvPris->mapWithKeys(fn($group, $date) => [$date => $group->pluck('heure')->toArray()])); 
+        fetch(`/ajax/disponibilites?date=${date}`)
+            .then(res => res.json())
+            .then(heuresPrises => {
 
-        Array.from(selectHeure.options).forEach(opt => {
-            if (heures[this.value] && heures[this.value].includes(opt.value)) {
-                opt.disabled = true;
-                opt.text = opt.value + ' (Indisponible)';
-            } else {
-                opt.disabled = false;
-                opt.text = opt.value;
-            }
+                // Réinitialisation
+                Array.from(selectHeure.options).forEach(opt => {
+                    if (opt.value === "") return;
+                    opt.disabled = false;
+                    opt.textContent = opt.value;
+                });
 
-            // Rendre les créneaux passés et l'heure actuelle indisponible
-            const now = new Date();
-            const selectedDate = new Date(this.value);
-            const selectedHour = parseInt(opt.value.split(':')[0], 10);
+                const now = new Date();
+                const selectedDate = new Date(date);
 
-            if (selectedDate.toDateString() === now.toDateString() && (selectedHour < now.getHours() || (selectedHour === now.getHours() && now.getMinutes() > 0))) {
-                opt.disabled = true;
-                opt.text = opt.value + ' (Indisponible)';
-            }
-        });
+                Array.from(selectHeure.options).forEach(opt => {
+                    if (opt.value === "") return;
+
+                    const hour = parseInt(opt.value.split(':')[0]);
+                    let disabled = false;
+
+                    // Créneau déjà pris dans la BDD ?
+                    if (heuresPrises.includes(opt.value)) {
+                        disabled = true;
+                    }
+
+                    // Heure passée aujourd'hui ?
+                    if (selectedDate.toDateString() === now.toDateString() &&
+                        hour <= now.getHours()) {
+                        disabled = true;
+                    }
+
+                    opt.disabled = disabled;
+                    if (disabled) {
+                        opt.textContent = opt.value + " (Indisponible)";
+                    }
+                });
+            });
+    }
+
+    dateInput.addEventListener('change', loadDisponibilites);
+
+    // Si retour arrière ou validation échouée
+    if (dateInput.value) {
+        loadDisponibilites();
+    }
+
+    // Empêche double soumission
+    form.addEventListener('submit', function() {
+        submitBtn.disabled = true;
+        btnText.textContent = 'Enregistrement...';
+        spinner.classList.remove('hidden');
     });
+
 });
 </script>
+
+
+
+
 @endsection

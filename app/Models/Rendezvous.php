@@ -16,6 +16,7 @@ class Rendezvous extends Model
         'date',
         'heure',
         'motif',
+        'status',
     ];
 
     public $timestamps = true;

@@ -3,136 +3,159 @@
 @section('title', 'Mon Espace')
 
 @section('content')
-<div class="min-h-screen flex items-center justify-center bg-gradient-to-b from-purple-100 to-blue-200 py-12 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
+<div class="min-h-screen flex items-center justify-center bg-[#121214] pt-32 pb-16 px-4 relative overflow-hidden">
 
-    <!-- Bulles animées en arrière-plan -->
-    <div class="absolute top-0 left-0 w-32 h-32 bg-purple-200 rounded-full opacity-30 animate-bounce-slow"></div>
-    <div class="absolute bottom-16 right-20 w-40 h-40 bg-blue-300 rounded-full opacity-20 animate-spin-slow"></div>
+    <!-- Dégradé lumineux décoratif -->
+    <div class="absolute inset-0 bg-gradient-to-br from-[#1f1f22] via-[#171719] to-black opacity-70"></div>
 
-    <!-- Formulaire principal -->
-    <div class="bg-white shadow-xl rounded-3xl overflow-hidden max-w-3xl w-full transform transition-transform hover:scale-105 duration-500 shadow-lg ring-2 ring-gray-200">
-        <div class="p-12 space-y-8">
+    <!-- Halo lumineux gauche -->
+    <div class="absolute -left-32 top-1/3 w-96 h-96 bg-[#ff7a1a]/20 blur-[140px] rounded-full"></div>
 
-            <h1 class="text-4xl font-bold text-gray-800 mb-6 text-center animate-slide-in">
-                Bienvenue, {{ $user->firstname }} !
-            </h1>
+    <!-- Halo lumineux droit -->
+    <div class="absolute -right-24 bottom-20 w-80 h-80 bg-indigo-500/20 blur-[120px] rounded-full"></div>
 
-            {{-- Messages flash --}}
-            @if(session('success'))
-                <div class="mb-4 px-4 py-3 rounded-lg bg-green-50 border border-green-200 text-green-700 text-center">
-                    {{ session('success') }}
-                </div>
-            @endif
-            @if(session('error'))
-                <div class="mb-4 px-4 py-3 rounded-lg bg-red-50 border border-red-200 text-red-700 text-center">
-                    {{ session('error') }}
-                </div>
-            @endif
+    <!-- Conteneur principal -->
+    <div class="relative bg-[#1e1e21]/80 backdrop-blur-xl border border-white/5 rounded-3xl 
+                shadow-[0_20px_60px_-15px_rgba(0,0,0,0.7)] 
+                max-w-3xl w-full p-12 transform transition duration-500 hover:-translate-y-1">
 
-            {{-- 🔹 FORMULAIRE DE MISE À JOUR --}}
-            <form action="{{ route('users.update') }}" method="POST" class="space-y-6">
-                @csrf
-                @method('PUT')
+        <h1 class="text-5xl font-light text-white tracking-wide text-center mb-10">
+            Bienvenue, <span class="text-[#ff7a1a]">{{ $user->firstname }}</span>
+        </h1>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                    <!-- Prénom -->
-                    <div class="relative group">
-                        <label class="block text-sm font-medium text-gray-700 mb-1">Prénom</label>
-                        <input type="text" name="firstname" value="{{ old('firstname', $user->firstname) }}"
-                               class="w-full rounded-xl border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all ease-in-out duration-200 shadow-md hover:shadow-lg">
-                        @error('firstname')
-                            <p class="text-red-600 text-sm mt-1">{{ $message }}</p>
-                        @enderror
-                    </div>
+        {{-- Flash messages --}}
+        @if(session('success'))
+            <div class="mb-4 px-4 py-3 rounded-xl bg-green-600/20 border border-green-600/40 text-green-300 text-center">
+                {{ session('success') }}
+            </div>
+        @endif
 
-                    <!-- Nom -->
-                    <div class="relative group">
-                        <label class="block text-sm font-medium text-gray-700 mb-1">Nom</label>
-                        <input type="text" name="name" value="{{ old('name', $user->name) }}"
-                               class="w-full rounded-xl border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all ease-in-out duration-200 shadow-md hover:shadow-lg">
-                        @error('name')
-                            <p class="text-red-600 text-sm mt-1">{{ $message }}</p>
-                        @enderror
-                    </div>
-                </div>
+        @if(session('error'))
+            <div class="mb-4 px-4 py-3 rounded-xl bg-red-600/20 border border-red-600/40 text-red-300 text-center">
+                {{ session('error') }}
+            </div>
+        @endif
 
-                <!-- Email -->
-                <div class="relative group">
-                    <label class="block text-sm font-medium text-gray-700 mb-1">Email</label>
-                    <input type="email" name="email" value="{{ old('email', $user->email) }}"
-                           class="w-full rounded-xl border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all ease-in-out duration-200 shadow-md hover:shadow-lg">
-                    @error('email')
-                        <p class="text-red-600 text-sm mt-1">{{ $message }}</p>
+        {{-- FORMULAIRE --}}
+        <form action="{{ route('users.update') }}" method="POST" class="space-y-8">
+            @csrf
+            @method('PUT')
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                
+                <!-- Prénom -->
+                <div>
+                    <label class="text-gray-300 text-sm">Prénom</label>
+                    <input type="text" name="firstname" value="{{ old('firstname', $user->firstname) }}"
+                           class="mt-1 w-full bg-[#2a2a2e] text-white border border-white/10 rounded-xl px-4 py-3 
+                                  focus:ring-2 focus:ring-[#ff7a1a] outline-none transition">
+                    @error('firstname')
+                        <p class="text-red-400 text-sm mt-1">{{ $message }}</p>
                     @enderror
                 </div>
 
-                <!-- Téléphone -->
-<div class="relative group">
-    <label class="block text-sm font-medium text-gray-700 mb-1">Téléphone</label>
-    <input type="text" name="tel" value="{{ old('tel', $user->tel) }}"
-           class="w-full rounded-xl border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all ease-in-out duration-200 shadow-md hover:shadow-lg">
-    @error('tel')
-        <p class="text-red-600 text-sm mt-1">{{ $message }}</p>
-    @enderror
+                <!-- Nom -->
+                <div>
+                    <label class="text-gray-300 text-sm">Nom</label>
+                    <input type="text" name="name" value="{{ old('name', $user->name) }}"
+                           class="mt-1 w-full bg-[#2a2a2e] text-white border border-white/10 rounded-xl px-4 py-3 
+                                  focus:ring-2 focus:ring-[#ff7a1a] outline-none transition">
+                    @error('name')
+                        <p class="text-red-400 text-sm mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+            </div>
+
+            <!-- Email -->
+            <div>
+                <label class="text-gray-300 text-sm">Email</label>
+                <input type="email" name="email" value="{{ old('email', $user->email) }}"
+                       class="mt-1 w-full bg-[#2a2a2e] text-white border border-white/10 rounded-xl px-4 py-3 
+                              focus:ring-2 focus:ring-[#ff7a1a] outline-none transition">
+                @error('email')
+                    <p class="text-red-400 text-sm mt-1">{{ $message }}</p>
+                @enderror
+            </div>
+
+            <!-- Téléphone -->
+            <div>
+                <label class="text-gray-300 text-sm">Téléphone</label>
+                <input type="text" name="tel" value="{{ old('tel', $user->tel) }}"
+                       class="mt-1 w-full bg-[#2a2a2e] text-white border border-white/10 rounded-xl px-4 py-3 
+                              focus:ring-2 focus:ring-[#ff7a1a] outline-none transition">
+                @error('tel')
+                    <p class="text-red-400 text-sm mt-1">{{ $message }}</p>
+                @enderror
+            </div>
+
+            <!-- Mot de passe -->
+            <div>
+                <label class="text-gray-300 text-sm">Mot de passe</label>
+                <div class="flex items-center gap-3">
+                    <input type="password" value="********" disabled
+                           class="w-full bg-[#2a2a2e] text-gray-400 border border-white/10 rounded-xl px-4 py-3 cursor-not-allowed">
+                    <button type="button" id="editPasswordBtn"
+                            class="bg-[#ff7a1a] hover:bg-[#e56a0f] text-white px-4 py-2 rounded-xl transition">
+                        Modifier
+                    </button>
+                </div>
+
+                <div id="passwordFields" class="hidden mt-4 space-y-3">
+                    <input type="password" name="password" placeholder="Nouveau mot de passe"
+                           class="w-full bg-[#2a2a2e] text-white border border-white/10 rounded-xl px-4 py-3 focus:ring-2 focus:ring-[#ff7a1a]">
+                    <input type="password" name="password_confirmation" placeholder="Confirmer mot de passe"
+                           class="w-full bg-[#2a2a2e] text-white border border-white/10 rounded-xl px-4 py-3 focus:ring-2 focus:ring-[#ff7a1a]">
+                </div>
+            </div>
+
+            <!-- Formulaire principal de mise à jour du profil -->
+<form action="{{ route('users.update') }}" method="POST" class="space-y-8">
+    @csrf
+    @method('PUT')
+    <!-- ... tous les champs ... -->
+    <div class="flex gap-4 pt-4">
+        <button type="submit" class="flex-1 bg-[#ff7a1a] ...">Enregistrer</button>
+        <a href="{{ route('users.logout') }}" class="px-6 py-3 bg-gray-600 ...">Déconnexion</a>
+    </div>
+</form>
+
+<!-- Formulaire 2FA -->
+<div class="mt-6">
+    @if($user->two_factor_enabled)
+        <form action="{{ route('2fa.disable.byuser') }}" method="POST">
+            @csrf
+            <button type="submit" class="bg-red-600 text-white py-2 px-4 rounded-lg hover:bg-red-700">
+                Désactiver la double authentification
+            </button>
+        </form>
+    @else
+        <a href="{{ route('2fa.enable.byuser') }}" class="bg-[#ff7a1a] text-black py-2 px-4 rounded-lg hover:bg-[#ff8a33]">
+            Activer la double authentification
+        </a>
+    @endif
 </div>
 
 
-                <!-- Mot de passe avec bouton modifier -->
-                <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-1">Mot de passe</label>
-                    <div class="flex items-center gap-4 mb-2">
-                        <input type="password" value="********" disabled
-                               class="w-full rounded-xl border border-gray-200 px-4 py-2 bg-gray-100 cursor-not-allowed shadow-md">
-                        <button type="button" id="editPasswordBtn"
-                                class="bg-gray-500 hover:bg-gray-600 text-white font-semibold px-4 py-2 rounded-xl shadow-md transition duration-300">
-                            Modifier
-                        </button>
-                    </div>
+            
+        </form>
 
-                    <!-- Champs mot de passe cachés -->
-                    <div id="passwordFields" class="hidden space-y-2">
-                        <input type="password" name="password" placeholder="Nouveau mot de passe"
-                               class="w-full rounded-xl border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                        <input type="password" name="password_confirmation" placeholder="Confirmer mot de passe"
-                               class="w-full rounded-xl border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                    </div>
-                    @error('password')
-                        <p class="text-red-600 text-sm mt-1">{{ $message }}</p>
-                    @enderror
-                </div>
-
-                <!-- Boutons d'action -->
-                <div class="flex items-center justify-between gap-4 mt-6">
-                    <button type="submit"
-                        class="flex-1 bg-gradient-to-r from-indigo-600 to-indigo-500 text-white font-semibold py-3 px-6 rounded-xl shadow-md hover:shadow-xl transition duration-300 transform hover:-translate-y-1">
-                        Enregistrer les modifications
-                    </button>
-
-                    <a href="{{ route('users.logout') }}"
-                       class="inline-block bg-gray-600 hover:bg-gray-700 text-white font-semibold px-6 py-3 rounded-xl shadow-md transition duration-300">
-                        Déconnexion
-                    </a>
-                </div>
-            </form> {{-- 🔸 FIN du formulaire principal --}}
-
-            <!-- 🔹 FORMULAIRE DE SUPPRESSION (séparé) -->
-            <div class="mt-8 text-center">
-                <form action="{{ route('users.destroy') }}" method="POST" id="deleteAccountForm">
-                    @csrf
-                    @method('DELETE')
-                    <button type="button"
-                        class="bg-red-600 hover:bg-red-700 text-white font-semibold px-6 py-3 rounded-xl shadow-md transition duration-300"
-                        onclick="confirmDelete()">
-                        Supprimer mon compte
-                    </button>
-                </form>
-            </div>
-
+        <!-- SUPPRESSION -->
+        <div class="mt-10 text-center">
+            <form action="{{ route('users.destroy') }}" method="POST" id="deleteAccountForm">
+                @csrf
+                @method('DELETE')
+                <button type="button"
+                    onclick="confirmDelete()"
+                    class="bg-red-600 hover:bg-red-700 text-white px-6 py-3 rounded-xl transition">
+                    Supprimer mon compte
+                </button>
+            </form>
         </div>
+
     </div>
 </div>
 
-<!-- Script pour afficher les champs mot de passe -->
+<!-- Script -->
 <script>
     const editBtn = document.getElementById('editPasswordBtn');
     const passwordFields = document.getElementById('passwordFields');
@@ -150,18 +173,4 @@
         }
     }
 </script>
-
-<style>
-@keyframes bounce-slow {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-20px); }
-}
-.animate-bounce-slow { animation: bounce-slow 8s ease-in-out infinite; }
-
-@keyframes spin-slow { 0% { transform: rotate(0deg);} 100% { transform: rotate(360deg);} }
-.animate-spin-slow { animation: spin-slow 20s linear infinite; }
-
-@keyframes slide-in { 0% { opacity: 0; transform: translateY(-20px);} 100% { opacity: 1; transform: translateY(0);} }
-.animate-slide-in { animation: slide-in 1s ease-out forwards; }
-</style>
 @endsection

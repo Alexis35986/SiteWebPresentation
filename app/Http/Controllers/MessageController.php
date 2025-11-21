@@ -10,17 +10,38 @@ class MessageController extends Controller
 {
     // Affiche la liste des messages reçus et envoyés
     public function index()
-    {
-        if (!session('user')) {
-            return redirect()->route('connect')->with('error', 'Vous devez être connecté.');
-        }
-
-        $userId = session('user')->id;
-        $received = Message::where('receiver_id', $userId)->orderByDesc('created_at')->get();
-        $sent = Message::where('sender_id', $userId)->orderByDesc('created_at')->get();
-
-        return view('messages.index', compact('received', 'sent'));
+{
+    if (!session('user')) {
+        return redirect()->route('connect')->with('error', 'Vous devez être connecté.');
     }
+
+    $userId = session('user')->id;
+
+    // Messages reçus
+    $received = Message::where('receiver_id', $userId)
+        ->with(['sender', 'receiver']) // charger les relations
+        ->orderByDesc('created_at')
+        ->get()
+        ->filter(function($msg) {
+            return $msg->sender && $msg->receiver; // ne garder que ceux dont les utilisateurs existent
+        });
+
+    // Messages envoyés
+    $sent = Message::where('sender_id', $userId)
+        ->with(['sender', 'receiver'])
+        ->orderByDesc('created_at')
+        ->get()
+        ->filter(function($msg) {
+            return $msg->sender && $msg->receiver;
+        });
+
+    return response()
+        ->view('messages.index', compact('received', 'sent'))
+        ->header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0')
+        ->header('Pragma', 'no-cache')
+        ->header('Expires', '0');
+}
+
 
     public function create()
 {
@@ -52,40 +73,75 @@ public function store(Request $request)
     $currentUser = session('user');
 
     $request->validate([
-        'receiver_id' => 'required|exists:users,id',
+        'receiver_id' => 'required',
         'subject' => 'required|string|max:255',
         'content' => 'required|string',
-        'attachment' => 'nullable|file',  // Validation pour l'attachment
+        'attachment' => 'nullable|file',
     ]);
 
-    // Vérification côté serveur
+    // 🔥 Si c’est un message global
+    if ($request->receiver_id === 'all') {
+
+        // Vérification : seul super peut envoyer à tout le monde
+        if ($currentUser->role !== 'super') {
+            return back()->with('error', 'Action non autorisée.');
+        }
+
+        // Gestion pièce jointe
+        $attachmentPath = null;
+        $originalFilename = null;
+
+        if ($request->hasFile('attachment')) {
+            $file = $request->file('attachment');
+            $originalFilename = $file->getClientOriginalName();
+            $attachmentPath = $file->storeAs('attachments', $originalFilename, 'public');
+        }
+
+        // Récupération de tous les utilisateurs sauf l’expéditeur
+        $users = User::where('id', '!=', $currentUser->id)->get();
+
+        foreach ($users as $user) {
+            Message::create([
+                'sender_id' => $currentUser->id,
+                'receiver_id' => $user->id,
+                'subject' => "[Message global] " . $request->subject,
+                'content' => $request->content,
+                'attachment' => $attachmentPath,
+                'original_filename' => $originalFilename,
+            ]);
+        }
+
+        return redirect()->route('messages.index')
+                         ->with('success', 'Message global envoyé à tous les utilisateurs !');
+    }
+
+    // 🔥 Message normal
     $receiver = User::findOrFail($request->receiver_id);
 
     if ($currentUser->role !== 'super' && $receiver->role !== 'super') {
         return back()->with('error', 'Vous ne pouvez envoyer un message qu’au super utilisateur.');
     }
 
-    // Gérer le téléchargement du fichier
     $attachmentPath = null;
     $originalFilename = null;
     if ($request->hasFile('attachment')) {
         $file = $request->file('attachment');
         $originalFilename = $file->getClientOriginalName();
-        $attachmentPath = $file->storeAs('attachments', $originalFilename); // Stockage avec le nom original
+        $attachmentPath = $file->storeAs('attachments', $originalFilename, 'public');
     }
 
-    // Création du message
     Message::create([
         'sender_id' => $currentUser->id,
         'receiver_id' => $receiver->id,
         'subject' => $request->subject,
         'content' => $request->content,
         'attachment' => $attachmentPath,
-        'original_filename' => $originalFilename, // Sauvegarde du nom original
+        'original_filename' => $originalFilename,
     ]);
 
     return redirect()->route('messages.index')->with('success', 'Message envoyé avec succès !');
 }
+
 
     public function destroy($id)
 {

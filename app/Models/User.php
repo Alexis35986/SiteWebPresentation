@@ -22,6 +22,7 @@ class User extends Authenticatable implements CanResetPasswordContract
         'tel',
         'password',
         'role',
+         'two_factor_enabled' => 'boolean',
     ];
 
     protected $hidden = [

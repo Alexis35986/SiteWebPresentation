@@ -35,6 +35,7 @@ class Kernel extends HttpKernel
         'super' => \App\Http\Middleware\SuperUser::class,
         'auth' => \App\Http\Middleware\Authenticate::class,
         'guest' => \App\Http\Middleware\RedirectIfAuthenticated::class,
+        '2fa' => \App\Http\Middleware\TwoFactorMiddleware::class,
         // autres middlewares...
     ];
 }

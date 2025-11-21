@@ -8,135 +8,176 @@ use Carbon\Carbon;
 setlocale(LC_TIME, 'fr_FR.UTF-8');
 @endphp
 
-<div class="min-h-screen bg-gradient-to-b from-gray-50 to-gray-100 flex flex-col items-center py-12 px-4">
-    <div class="w-full max-w-6xl bg-white rounded-3xl shadow-2xl p-8 border border-gray-100">
-        <h2 class="text-4xl font-extrabold mb-8 text-gray-800 text-center tracking-tight">
-            🗓️ Vos rendez-vous
+<div class="min-h-screen flex items-center justify-center bg-[#121214] pt-32 pb-16 px-4 relative overflow-hidden">
+
+    <!-- Dégradé sombre -->
+    <div class="absolute inset-0 bg-gradient-to-br from-[#1f1f22] via-[#171719] to-black opacity-70"></div>
+
+    <!-- Halo gauche -->
+    <div class="absolute -left-32 top-1/3 w-96 h-96 bg-[#ff7a1a]/20 blur-[140px] rounded-full"></div>
+
+    <!-- Halo droit -->
+    <div class="absolute -right-24 bottom-20 w-80 h-80 bg-indigo-500/20 blur-[120px] rounded-full"></div>
+
+    <!-- Conteneur -->
+    <div class="relative bg-[#1e1e21]/80 backdrop-blur-xl border border-white/5 rounded-3xl 
+                shadow-[0_20px_60px_-15px_rgba(0,0,0,0.7)]
+                max-w-6xl w-full p-12">
+
+        <h2 class="text-center text-5xl font-light text-white tracking-wide mb-12">
+            <span class="text-[#ff7a1a]">Vos</span> rendez-vous
         </h2>
 
+        {{-- Messages --}}
         @if(session('success'))
-            <div class="bg-green-100 border border-green-300 text-green-800 p-4 rounded-lg mb-6 text-center font-semibold">
+            <div class="mb-6 px-4 py-3 rounded-xl bg-green-600/20 border border-green-600/40 text-green-300 text-center">
                 {{ session('success') }}
             </div>
         @endif
 
         @if(session('error'))
-            <div class="bg-red-100 border border-red-300 text-red-800 p-4 rounded-lg mb-6 text-center font-semibold">
+            <div class="mb-6 px-4 py-3 rounded-xl bg-red-600/20 border border-red-600/40 text-red-300 text-center">
                 {{ session('error') }}
             </div>
         @endif
 
         @if($rendezvous->count() > 0)
-            <div class="overflow-x-auto rounded-xl shadow">
-                <table class="min-w-full bg-white border border-gray-200 rounded-xl">
-                    <thead class="bg-indigo-600 text-white uppercase text-sm">
+
+            <!-- TABLEAU -->
+            <div class="overflow-x-auto rounded-2xl shadow-2xl border border-white/10">
+                <table class="min-w-full bg-[#161618]/70 text-gray-200">
+
+                    <thead class="bg-gradient-to-r from-[#ff7a1a] to-indigo-600 text-white text-sm uppercase tracking-wide">
                         <tr>
-                            <th class="px-6 py-3 text-left font-medium">Date</th>
-                            <th class="px-6 py-3 text-left font-medium">Heure</th>
-                            <th class="px-6 py-3 text-left font-medium">Motif</th>
-                            <th class="px-6 py-3 text-center font-medium">Modifier</th>
-                            <th class="px-6 py-3 text-center font-medium">Annuler</th>
+                            <th class="px-6 py-4 text-left">Date</th>
+                            <th class="px-6 py-4 text-left">Heure</th>
+                            <th class="px-6 py-4 text-left">Motif</th>
+                            <th class="px-6 py-4 text-center">Modifier</th>
+                            <th class="px-6 py-4 text-center">Annuler</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-gray-200">
+
+                    <tbody class="divide-y divide-white/10">
                         @foreach($rendezvous as $rdv)
                             @php
                                 $rdvDate = Carbon::parse($rdv->date);
                                 $rdvHeure = Carbon::parse($rdv->heure);
                                 if($rdvDate->isPast() && $rdvHeure->isPast()) continue;
 
-                                $dateFormatted = $rdvDate->translatedFormat('l d F Y');
+                                $dateFormatted = ucfirst($rdvDate->translatedFormat('l d F Y'));
                                 $heureFormatted = $rdvHeure->format('H:i');
                             @endphp
 
-                            <tr class="hover:bg-gray-50 transition duration-200 ease-in-out">
-                                <td class="px-6 py-4 text-gray-800 font-medium whitespace-nowrap">{{ ucfirst($dateFormatted) }}</td>
-                                <td class="px-6 py-4 text-gray-700">{{ $heureFormatted }}</td>
-                                <td class="px-6 py-4 text-gray-600 italic">{{ $rdv->motif }}</td>
+                            <tr class="transition hover:bg-white/5">
+                                <td class="px-6 py-4 font-medium">{{ $dateFormatted }}</td>
+                                <td class="px-6 py-4">{{ $heureFormatted }}</td>
+                                <td class="px-6 py-4 italic text-gray-400">{{ $rdv->motif }}</td>
 
-                                <!-- Reprogrammer -->
                                 <td class="px-6 py-4 text-center">
-                                    <button type="button"
-                                            onclick="openReplanModal({{ $rdv->id }}, '{{ $rdvDate->format('Y-m-d') }}', '{{ $rdvHeure->format('H:i') }}')"
-                                            class="flex items-center justify-center mx-auto bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg shadow transition transform hover:scale-105">
-                                        ✏️ Modifier
+                                    <button onclick="openReplanModal({{ $rdv->id }}, '{{ $rdvDate->format('Y-m-d') }}', '{{ $rdvHeure->format('H:i') }}')"
+                                        class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white
+                                               transition transform hover:scale-105 shadow">
+                                        Modifier
                                     </button>
                                 </td>
 
-                                <!-- Annuler -->
                                 <td class="px-6 py-4 text-center">
                                     <form action="{{ route('rdv.annuler', $rdv->id) }}" method="POST"
-                                          onsubmit="return confirm('Êtes-vous sûr de vouloir annuler ce rendez-vous ?');">
+                                          onsubmit="return confirm('Voulez-vous vraiment annuler ?');">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit"
-                                                class="flex items-center justify-center mx-auto bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg shadow transition transform hover:scale-105">
-                                            ❌ Annuler
+                                        <button class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white
+                                                       transition transform hover:scale-105 shadow">
+                                            Annuler
                                         </button>
                                     </form>
                                 </td>
                             </tr>
+
                         @endforeach
                     </tbody>
+
                 </table>
             </div>
+
         @else
-            <p class="text-center text-gray-500 mt-6 text-lg">Vous n'avez aucun rendez-vous pour le moment.</p>
+            <p class="text-center text-gray-300 mt-6 text-lg">
+                Vous n'avez aucun rendez-vous pour le moment.
+            </p>
         @endif
+
     </div>
 </div>
 
-<!-- 🟣 Fenêtre modale pour reprogrammer -->
-<div id="replanModal" class="fixed inset-0 bg-black bg-opacity-40 hidden items-center justify-center z-50">
-    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-8 relative animate-fade-in">
-        <h3 class="text-2xl font-bold text-gray-800 mb-4 text-center">Reprogrammer le rendez-vous</h3>
+<!-- MODALE -->
+<div id="replanModal"
+     class="fixed inset-0 bg-black/60 backdrop-blur-sm hidden items-center justify-center z-[999]">
+
+    <div class="bg-[#1e1e21]/90 backdrop-blur-xl border border-white/10 rounded-3xl shadow-2xl 
+                w-full max-w-md p-8 relative animate-[fadeIn_.35s_ease]">
+
+        <h3 class="text-3xl font-light text-white text-center mb-6">
+            Reprogrammer
+        </h3>
 
         <form id="replanForm" method="POST">
             @csrf
             @method('PUT')
 
-            <div class="mb-4">
-                <label for="new_date" class="block text-gray-700 mb-1 font-medium">Nouvelle date :</label>
+            <label class="block mb-5">
+                <span class="text-gray-300 text-sm">Nouvelle date :</span>
                 <input type="date" id="new_date" name="date" required
-                       class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                       onchange="loadAvailableTimes(this.value)">
-            </div>
+                       class="mt-1 w-full bg-[#2a2a2e] text-white border border-white/10 rounded-xl px-4 py-3 
+                              focus:ring-2 focus:ring-[#ff7a1a]">
+            </label>
 
-            <div class="mb-4">
-                <label for="new_time" class="block text-gray-700 mb-1 font-medium">Nouvelle heure :</label>
+            <label class="block mb-5">
+                <span class="text-gray-300 text-sm">Nouvelle heure :</span>
                 <select id="new_time" name="heure" required
-                        class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        class="mt-1 w-full bg-[#2a2a2e] text-white border border-white/10 rounded-xl px-4 py-3 
+                               focus:ring-2 focus:ring-[#ff7a1a]">
                     <option value="">-- Choisissez une heure --</option>
                 </select>
-            </div>
+            </label>
 
-            <div class="flex justify-between mt-6">
-                <button type="button"
-                        onclick="closeReplanModal()"
-                        class="bg-gray-400 hover:bg-gray-500 text-white px-4 py-2 rounded-lg">
+            <div class="flex justify-between mt-8">
+                <button type="button" onclick="closeReplanModal()"
+                        class="px-4 py-2 rounded-xl bg-gray-600 hover:bg-gray-700 text-white transition">
                     Annuler
                 </button>
+
                 <button type="submit"
-                        class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg font-semibold">
-                    ✅ Confirmer
+                        class="px-4 py-2 rounded-xl bg-[#ff7a1a] hover:bg-[#e56a0f] text-white font-semibold transition">
+                    Confirmer
                 </button>
             </div>
         </form>
 
-        <button onclick="closeReplanModal()" class="absolute top-3 right-3 text-gray-400 hover:text-gray-600 text-lg">
+        <button onclick="closeReplanModal()"
+                class="absolute top-3 right-3 text-gray-400 hover:text-white text-xl">
             ✖
         </button>
+
     </div>
 </div>
 
-<!-- 🎬 Scripts -->
+<style>
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-10px) scale(0.97); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+</style>
+
 <script>
-function openReplanModal(id, currentDate, currentTime) {
+function openReplanModal(id, date, time) {
     const modal = document.getElementById('replanModal');
     const form = document.getElementById('replanForm');
-    document.getElementById('new_date').value = currentDate;
+
+    document.getElementById('new_date').value = date;
     form.action = `/rendezvous/${id}/reprogrammer`;
-    loadAvailableTimes(currentDate, currentTime);
+
+    loadAvailableTimes(date, time);
+
     modal.classList.remove('hidden');
     modal.classList.add('flex');
 }
@@ -149,42 +190,30 @@ function loadAvailableTimes(selectedDate, currentTime = null) {
     const select = document.getElementById('new_time');
     select.innerHTML = '<option value="">-- Choisissez une heure --</option>';
 
-    const heures = [...Array(9).keys()].map(h => h + 9); // 9h à 17h
+    const heures = [...Array(9).keys()].map(h => h + 9);
 
-    // Récupérer l'ID du rendez-vous à exclure lors de la reprogrammation
     const excludeId = document.getElementById('replanForm').action.match(/\/(\d+)\/reprogrammer$/)[1];
 
     fetch(`/rendezvous/disponibilites?date=${selectedDate}&exclude_id=${excludeId}`)
         .then(res => res.json())
         .then(disponibles => {
             heures.forEach(h => {
-                const heure = `${String(h).padStart(2,'0')}:00`;
+                const heure = `${String(h).padStart(2, '0')}:00`;
                 const option = document.createElement('option');
+
                 option.value = heure;
                 option.textContent = heure;
 
-                // Si le créneau est déjà réservé et n'est pas l'heure actuelle, on le marque comme indisponible
                 if (disponibles.includes(heure) && heure !== currentTime) {
                     option.disabled = true;
                     option.textContent += ' (Indisponible)';
-                    option.classList.add('text-gray-400');
                 }
 
-                // Si c'est l'heure actuelle, on la sélectionne
                 if (currentTime === heure) option.selected = true;
 
                 select.appendChild(option);
             });
         });
 }
-
 </script>
-
-<style>
-@keyframes fade-in {
-    from { opacity: 0; transform: translateY(-10px);}
-    to { opacity: 1; transform: translateY(0);}
-}
-.animate-fade-in { animation: fade-in 0.3s ease-out; }
-</style>
 @endsection
